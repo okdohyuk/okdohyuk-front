@@ -6,6 +6,7 @@ import Frame from '../Frame';
 import Board from '../Board';
 import CardMeta from '../CardMeta';
 import ThumbPlaceholder from '../ThumbPlaceholder';
+import FrameSkeleton from '../../BlogCardSkeleton/Frame';
 
 const baseBlog: BlogSearch = {
   id: 1,
@@ -31,6 +32,36 @@ describe('blog cards without a thumbnail', () => {
     expect(placeholder).toHaveTextContent('N');
     expect(placeholder).toHaveAttribute('aria-hidden');
     expect(hasHueGradient(container)).toBe(false);
+  });
+});
+
+describe('frame card thumbnail', () => {
+  it.each([
+    ['썸네일이 있는 글', 'https://example.com/images/thumb'],
+    ['썸네일이 없는 글', undefined],
+  ])('%s도 이미지 칸을 16:9로 유지하고 높이를 고정하지 않는다', (_, thumbnailImage) => {
+    // Given: 제목이 두 줄을 넘는 글
+    const blog = { ...baseBlog, title: '긴 제목 '.repeat(20), thumbnailImage };
+
+    // When: 바둑판 카드로 그리면
+    const { container } = render(<Frame blog={blog} />);
+
+    // Then: 이미지 칸은 비율로, 카드는 내용으로 높이가 정해진다
+    const card = container.querySelector('article');
+    expect(card?.firstElementChild).toHaveClass('aspect-video');
+    expect(card?.outerHTML).not.toMatch(/\bh-(40|44|80|96)\b/);
+  });
+
+  it('로딩 카드의 이미지 칸도 고정 높이 없이 16:9로 둔다', () => {
+    // Given: 글을 아직 불러오지 못한 상태
+
+    // When: 로딩 카드를 그리면
+    const { container } = render(<FrameSkeleton />);
+
+    // Then: Skeleton의 기본 높이가 비율을 덮지 않는다
+    const thumb = container.querySelector('article')?.firstElementChild;
+    expect(thumb).toHaveClass('aspect-video', 'h-auto');
+    expect(thumb).not.toHaveClass('h-32');
   });
 });
 

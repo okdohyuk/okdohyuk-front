@@ -11,9 +11,13 @@ const Frame: BlogCardTypeFC = function Frame({ blog }) {
   const { thumbnailImage, title, contents, createdAt, tags } = blog;
 
   return (
-    <article className={cn(BLOG_CARD, 'flex h-80 flex-col overflow-hidden md:h-96')}>
-      {/* Image runs edge to edge under the card's own clip; a hairline separates it from text */}
-      <div className="relative h-40 w-full shrink-0 overflow-hidden border-b border-basic-3 md:h-44">
+    <article className={cn(BLOG_CARD, 'flex h-full flex-col overflow-hidden')}>
+      {/*
+       * Image runs edge to edge under the card's own clip; a hairline separates it from text.
+       * Thumbnails are authored at 16:9 with text near the edges, so the slot keeps that ratio
+       * at every width instead of a fixed height that would crop them.
+       */}
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-basic-3">
         {thumbnailImage ? (
           <Image
             src={`${thumbnailImage}?w=640`}
@@ -27,7 +31,7 @@ const Frame: BlogCardTypeFC = function Frame({ blog }) {
           <ThumbPlaceholder title={title} size="lg" />
         )}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-4">
         <h2 className="line-clamp-2 text-base font-medium leading-snug text-fg-1">{title}</h2>
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-fg-4">
           {MarkdownUtils.removeMarkdown(contents)}
